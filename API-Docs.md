@@ -1,3 +1,162 @@
+# ✅ 회원가입
+## 중복된 이메일 검증
+이미 가입된 이메일로 다시 가입할 수 없는 규칙을 설정했다. <br> 
+@PathVariable로 이메일을 받아 해당 이메일이 중복되는지 확인한다.
+#### 요청
+```
+'GET' '/user-email/dudu12@gmail.com/exists'
+  -H 'accept: */*' \
+```
+#### 응답
+이미 가입된 이메일인 경우 true, 가입되지 않은 이메일인 경우 false를 응답한다.
+```
+HTTP 200 OK
+False (중복되지 않은 이메일)
+```
+## 중복된 닉네임 검증
+가입된 기존 회원의 닉네임으로 가입할 수 없는 규칙을 설정했다. <br>
+@PathVariable로 닉네임을 받아 해당 이메일이 중복되는지 확인한다.
+#### 요청
+```
+'GET' '/user-nickname/keria/exists'
+  -H 'accept: */*' \
+```
+
+#### 응답
+이미 가입된 회원의 닉네임인 경우 true, 사용 중이지 않는 닉네임인 경우 false를 응답한다.
+```
+HTTP 200 OK
+False (중복되지 않은 닉네임)
+```
+
+## 회원가입
+회원가입 정보로 이메일/비밀번호/닉네임을 받는다.
+#### 요청
+```
+'POST' '/user/signUp'
+Content-Type: application/json
+Accept: */*
+
+{
+    "email" : "keria12@gmail.com",
+    "password" : "1234",
+    "nickname" : "keria"
+}
+```
+
+|path|Type|Description|
+|------|---|---|
+|email|String|이메일(아이디 역할)|
+|password|String|비밀번호|
+|nickname|String|닉네임|
+
+#### 응답
+```
+HTTP 201 Created
+```
+
+# ✅ 로그인
+### 요청
+```
+'POST' '/login'
+Content-Type: application/json
+Accept: */*
+{
+    "email" : "haribo12@gmail.com",
+    "password" : "1234"
+}
+```
+|path|Type|Description|
+|------|---|---|
+|email|String|이메일(아이디 역할)|
+|password|String|비밀번호|
+### 응답
+로그인 성공하면 Access, Refresh 토큰을 헤더로 받도록 구현했다. <br>
+각각의 토큰은 생명주기와 사용처가 다르다.
+> Access : 헤더에 발급 후 프론트에서 로컬 스토리지에 저장하여 사용합니다. <br>
+> Refresh : 쿠키에 발급 받습니다.
+
+```
+HTTP 200 OK
+
+*Response Headers
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNTQ3NSwiZXhwIjoxNzMxMDA2MDc1fQ.eYAz7-Q7WHRc9Dv-A7H93R1lUkQSb8Wm-FjxVq6yUXc
+Set-Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNTQ3NSwiZXhwIjoxNzMxMDkxODc1fQ.DO7CeM8ahfKPrn1O1v7ziWbco5ow4aOwv19FQcYsr6I; Max-Age=86400; Expires=Fri, 08 Nov 2024 18:51:15 GMT; HttpOnly
+```
+
+# ✅ 로그아웃
+### 요청
+```
+'POST' '/api/user/logout'
+Accept: */*
+Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNTQ3NSwiZXhwIjoxNzMxMDkxODc1fQ.DO7CeM8ahfKPrn1O1v7ziWbco5ow4aOwv19FQcYsr6I
+```
+### 응답
+로그아웃 시, 쿠키에 저장된 토큰을 만료시킨다.
+```
+*Response Headers
+Set-Cookie: refresh=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/
+```
+# ✅ 토큰 재발급 요청
+보안적 차원에서 Access 토큰의 생명주기를 짧게 설정하고, 만료된 Access 토큰은 Refresh 토큰을 사용해 재발급하는 방식으로 관리하도록 구현했다.
+### 요청
+```
+'POST' '/reissue'
+Accept: */*
+Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjE4OCwiZXhwIjoxNzMxMDkyNTg4fQ.5e7ZA5cu4Ys-VTKudZ8-TUznsxLOlDc_HlbvO4T-5HI
+```
+
+### 응답
+새로 발급한 Access 토큰은 HTTP 헤더에, 그리고 Refresh 토큰은 쿠키에 담아 응답한다.
+```
+HTTP 200
+
+*Response Headers
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjE5OSwiZXhwIjoxNzMxMDA2Nzk5fQ.6ahS7ZYcNCW5UJmE89y09n4EkAmsQuPQk9kEhLl8b6g
+Set-Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjE5OSwiZXhwIjoxNzMxMDkyNTk5fQ.WtdU2Vr2-SkUsqp7E8iv4C_PPdd204_OwkcjXqAwL8s; Max-Age=86400; Expires=Fri, 08 Nov 2024 19:03:19 GMT; HttpOnly
+```
+# ✅ 프로필 수정
+회원 프로필 사진을 바꿀 수 있다. 
+### 요청
+바꾸고 싶은 프로필 이미지 파일을 업로드하므로 form-data 형식으로 전송했다. <br>
+또한, 인증된 사용자임을 확인하기 위해 Authorization 헤더를 통해 토큰을 전달 받는다.
+```
+'PATCH' '/user/profile'
+*Request Headers
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjYzOSwiZXhwIjoxNzMxMDA3MjM5fQ.lHCg1SgiUCk6nq0V-eH9eZvyBTuc6_TO2Nntd6FPpyQ
+Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjYzOSwiZXhwIjoxNzMxMDkzMDM5fQ.VVe6kmyk5E7THUuM4PlunKjJFOCpFaMihnPO2se5gKs
+
+*Request Body
+-F 'file=@스크린샷 2024-10-17 173402.png;type=image/png'
+```
+|path|Type|Description|
+|------|---|---|
+|file|File (이미지 파일)|바꾸고 싶은 프로필 이미지 파일|
+### 응답
+```
+HTTP 200
+```
+# ✅ 닉네임 수정
+### 요청
+바꾸고 싶은 닉네임을 요청 본문에 nickname 값으로 전송한다. <br>
+또한, 인증된 사용자임을 확인하기 위해 Authorization 헤더를 통해 토큰을 전달 받는다.
+```
+'PATCH' '/user/nickname'
+*Request Headers
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjYzOSwiZXhwIjoxNzMxMDA3MjM5fQ.lHCg1SgiUCk6nq0V-eH9eZvyBTuc6_TO2Nntd6FPpyQ
+Content-Type: application/json
+Accept: */*
+Cookie: refresh=eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoicmVmcmVzaCIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTAwNjYzOSwiZXhwIjoxNzMxMDkzMDM5fQ.VVe6kmyk5E7THUuM4PlunKjJFOCpFaMihnPO2se5gKs
+```
+|path|Type|Description|
+|------|---|---|
+|nickname|String|바꾸고 싶은 닉네임|
+
+### 응답
+```
+HTTP 200
+```
+
 # ✅ 상품 등록
 ### 요청
 ```
@@ -381,3 +540,9 @@ HTTP 200 OK
 
 # ✅ 찜 등록
 # ✅ 찜 취소
+# ✅ 찜 조회
+# ✅ 주문 요청
+# ✅ 판매 상품 조회
+# ✅ 주문 요청 조회
+# ✅ 메시지 조회
+# ✅ 메시지 삭
