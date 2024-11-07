@@ -288,7 +288,7 @@ HTTP 200 OK
 |price|int|가격|
 |description|String|상품설명|
 |createAt|LocalDateTime|업로드했던 날짜&시간|
-|likeCount|int|관심수(회원들이 찜한 횟수)|
+|likeCount|int|해당 상품의 찜 등록 총 수|
 |sanrioCharacters|String|산리오 캐릭터 구분|
 |mainCategory|String|상위 카테고리|
 |subCategory|String|상위 카테고리|
@@ -370,7 +370,7 @@ HTTP 200 OK
 |price|int|가격|
 |description|String|상품설명|
 |createAt|LocalDateTime|업로드했던 날짜&시간|
-|likeCount|int|관심수(회원들이 찜한 횟수)|
+|likeCount|int|해당 상품의 찜 등록 총 수|
 |sanrioCharacters|String|산리오 캐릭터 구분|
 |mainCategory|String|상위 카테고리|
 |subCategory|String|상위 카테고리|
