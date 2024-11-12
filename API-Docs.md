@@ -539,10 +539,299 @@ HTTP 200 OK
 
 
 # ✅ 찜 등록
+관심있는 상품을 찜목록에 추가할 수 있다.
+### 요청
+관심있는 상품의 ID 정보를 받아서 찜 등록 요청을 처리한다.
+```
+'POST' '/api/wish' 
+  -H 'accept: */*' \
+  -H 'Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5NjQxMywiZXhwIjoxNzMxMzk3MDEzfQ.TAPVq2fegXhGXBJnL78tgWdhrS0YiI2kQF2BJVuWFk4' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "id": 112
+}'
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
++ Headers
+   + `Authorization: ...` <br> 인증된 사용자만 접근할 수 있도록 JWT 토큰을 확인하는데, 이때 커스텀 헤더로 토큰을 받는다.
+
+### 응답
+```
+{
+  "wishItemId": 26,
+  "likeCount": 1
+}
+```
+|path|Type|Description|
+|------|---|---|
+|wishItemId|Long|찜 상품 ID|
+|likeCount|int|해당 상품의 찜 등록 총 수|
+
 # ✅ 찜 취소
+찜 등록한 상품을 취소할 수 있다.
+
+### 요청
+/api/wish/wishItem/{itemId}에서 {itemId}는 해당 상품의 ID다. <br>
+또한, 인증된 사용자임을 확인하기 위해 Authorization 헤더를 통해 토큰을 전달 받는다.
+```
+'DELETE' '/api/wish/wishItem/112' 
+  -H 'accept: */*' \
+  -H 'Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5NzEzNCwiZXhwIjoxNzMxMzk3NzM0fQ.zfJyHW0GiN7XE_jY_zYQjW9IpbQduDSRp5kNwWcSFb8'
+```
+|path|Type|Description|
+|------|---|---|
+|itemId|Long|상품 ID|
++ Headers
+   + `Authorization: ...` <br> 인증된 사용자만 접근할 수 있도록 JWT 토큰을 확인하는데, 이때 커스텀 헤더로 토큰을 받는다.
+
+
+
+
 # ✅ 찜 조회
+### 요청
+```
+'GET' '/api/wish?page=0&size=1&sort=string' 
+  -H 'accept: */*' \
+  -H 'Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5NjQxMywiZXhwIjoxNzMxMzk3MDEzfQ.TAPVq2fegXhGXBJnL78tgWdhrS0YiI2kQF2BJVuWFk4'
+```
++ Headers
+   + `Authorization: ...` <br> 인증된 사용자만 접근할 수 있도록 JWT 토큰을 확인하는데, 이때 커스텀 헤더로 토큰을 받는다.
+
+
+### 응답
+```
+{
+  "_embedded": {
+    "wishlistItemDtoList": [
+      {
+        "id": 112,
+        "wishItemId": 26,
+        "nameKor": "포차코 홀더",
+        "price": 26000,
+        "thumbnail": "https://storage.googleapis.com/java-board-bucket/2541fc9c-4596-4932-8cc7-d3cc3406690d"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/wish?page=0&size=1&sort=string,asc"
+    }
+  },
+  "page": {
+    "size": 1,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+|wishItemId|Long|찜 상품 ID|
+|likeCount|int|해당 상품의 찜 등록 총 수|
+|nameKor|String|상품명|
+|price|int|가격|
+|thumbnail|String|상품 대표이미지(썸네일)|
+
 # ✅ 주문 요청
+### 요청
+```
+'POST' '/api/orders' 
+  -H 'accept: */*' \
+  -H 'Authorization:  eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5Nzg1OCwiZXhwIjoxNzMxMzk4NDU4fQ.Wgs8_Jieyg5TAxPWhDwEg3QkoxjuVfbdWaPHHTbDwyA' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "id": 112
+}'
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+
+### 응답
+```
+HTTP 201 Created
+```
+
 # ✅ 판매 상품 조회
+회원이 등록한 모든 상품에 대한 정보를 조회한다.
+### 요청
+```
+'GET' '/api/sellers/sales?page=0&size=1&sort=string' 
+  -H 'accept: */*' \
+  -H 'Authorization:  eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5Nzg1OCwiZXhwIjoxNzMxMzk4NDU4fQ.Wgs8_Jieyg5TAxPWhDwEg3QkoxjuVfbdWaPHHTbDwyA'
+```
+
+### 응답
+```
+{
+  "_embedded": {
+    "sellerItemDtoList": [
+      {
+        "id": 112,
+        "saleItemId": 53,
+        "nameKor": "포차코 홀더",
+        "price": 26000,
+        "createAt": "2024-11-07T16:23:51.868387",
+        "likeCount": 0,
+        "thumbnail": "https://storage.googleapis.com/java-board-bucket/2541fc9c-4596-4932-8cc7-d3cc3406690d",
+        "buyerEmail": "haribo12@gmail.com",
+        "status": "CONTACT_PENDING"
+      }
+    ]
+  },
+  "_links": {
+    "first": {
+      "href": "http://localhost:8080/api/sellers/sales?page=0&size=1&sort=string,asc"
+    },
+    "self": {
+      "href": "http://localhost:8080/api/sellers/sales?page=0&size=1&sort=string,asc"
+    },
+    "next": {
+      "href": "http://localhost:8080/api/sellers/sales?page=1&size=1&sort=string,asc"
+    },
+    "last": {
+      "href": "http://localhost:8080/api/sellers/sales?page=16&size=1&sort=string,asc"
+    }
+  },
+  "page": {
+    "size": 1,
+    "totalElements": 17,
+    "totalPages": 17,
+    "number": 0
+  }
+}
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+|saleItemId|Long|주문 ID|
+|nameKor|String|상품명|
+|price|int|가격|
+|thumbnail|String|상품 대표이미지(썸네일)|
+
 # ✅ 주문 요청 조회
+### 요청
+```
+'GET' '/api/orders?page=0&size=1&sort=string' 
+  -H 'accept: */*' \
+  -H 'Authorization:  eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5Nzg1OCwiZXhwIjoxNzMxMzk4NDU4fQ.Wgs8_Jieyg5TAxPWhDwEg3QkoxjuVfbdWaPHHTbDwyA'
+```
+
+### 응답
+```
+{
+  "_embedded": {
+    "customerOrderDtoList": [
+      {
+        "id": 112,
+        "saleItemId": 53,
+        "nameKor": "포차코 홀더",
+        "price": 26000,
+        "thumbnail": "https://storage.googleapis.com/java-board-bucket/2541fc9c-4596-4932-8cc7-d3cc3406690d"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/orders?page=0&size=1&sort=string,asc"
+    }
+  },
+  "page": {
+    "size": 1,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+|saleItemId|Long|주문 ID|
+|nameKor|String|상품명|
+|price|int|가격|
+|thumbnail|String|상품 대표이미지(썸네일)|
+
+
 # ✅ 메시지 조회
-# ✅ 메시지 삭
+### 요청
+```
+'GET' '/api/message' 
+  -H 'accept: */*' \
+  -H 'Authorization:  eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5Nzg1OCwiZXhwIjoxNzMxMzk4NDU4fQ.Wgs8_Jieyg5TAxPWhDwEg3QkoxjuVfbdWaPHHTbDwyA'
+```
+## 응답: 구매자가 받는 메시지
+구매 요청을 보낸 후, 주문 요청에 대한 응답 메시지를 확인할 수 있다.
+```
+[
+  {
+    "id": 67,
+    "itemImg": "https://storage.googleapis.com/java-board-bucket/2541fc9c-4596-4932-8cc7-d3cc3406690d",
+    "itemName": "포차코 홀더",
+    "buyerNick": "haribo12",
+    "message": "haribo12님, 포차코 홀더의 주문이 완료되었습니다. 감사합니다!",
+    "userEmail": "haribo12@gmail.com"
+  }
+  ...
+]
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+|itemImg|String|상품 대표이미지(썸네일)|
+|itemName|String|상품명|
+|buyerNick|String|구매자 닉네임|
+|message|String|메시지 본문|
+|userEmail|String|현재 로그인한 회원의 이메일|
+
+## 응답: 판매자가 받는 메시지
+판매자가 주문요청을 받았을 때, 받은 주문 메시지를 조회할 수 있다.
+```
+[
+  {
+    "id": 68,
+    "itemImg": "https://storage.googleapis.com/java-board-bucket/2541fc9c-4596-4932-8cc7-d3cc3406690d",
+    "itemName": "포차코 홀더",
+    "buyerNick": "new-keria",
+    "message": "new-keria님이 포차코 홀더 상품을 주문하였습니다.",
+    "userEmail": "haribo12@gmail.com"
+  },
+  {
+    "id": 70,
+    "itemImg": "https://storage.googleapis.com/java-board-bucket/9a462866-cc45-4811-bff9-d98e22eae554",
+    "itemName": "포차코 홀더",
+    "buyerNick": "haruki",
+    "message": "haruki님이 포차코 홀더 상품을 주문하였습니다.",
+    "userEmail": "haribo12@gmail.com"
+  }
+]
+```
+|path|Type|Description|
+|------|---|---|
+|id|Long|상품 ID|
+|itemImg|String|상품 대표이미지(썸네일)|
+|itemName|String|상품명|
+|buyerNick|String|구매자 닉네임|
+|message|String|메시지 본문|
+|userEmail|String|현재 로그인한 회원의 이메일|
+
+# ✅ 메시지 삭제
+### 요청
+```
+'DELETE' '/api/message/70' 
+  -H 'accept: */*' \
+  -H 'Authorization:  eyJhbGciOiJIUzI1NiJ9.eyJ0eXBlIjoiQXV0aG9yaXphdGlvbiIsInVzZXJuYW1lIjoiaGFyaWJvMTJAZ21haWwuY29tIiwicm9sZSI6IlJPTEVfVVNFUiIsImlhdCI6MTczMTM5OTUxMiwiZXhwIjoxNzMxNDAwMTEyfQ.Dy2qAk-vSdxEB_AYs9oEO_EYhyLkhXX8Tm3lxbjp0Ro'
+```
++ Parameter
+   + id는 메시지 ID로, '/api/message/70'에서 id=70이다.
++ Headers
+   + `Authorization: ...` <br> 인증된 사용자만 접근할 수 있도록 JWT 토큰을 확인하는데, 이때 커스텀 헤더로 토큰을 받는다.
+
+### 응답
+```
+HTTP 200 OK
+```
