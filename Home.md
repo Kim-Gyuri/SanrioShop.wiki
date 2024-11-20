@@ -3,22 +3,25 @@
 ## API Docs
 [API Docs 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
 ## 기술 스택
-[기술 스택 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[기술 스택 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D)
 ## 아키텍처
-[아키텍처 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
-## 프로젝트 구조
-[프로젝트 구조 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[아키텍처 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98)
 ## ERD
-[ERD 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[ERD 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/ERD)
 ## 서비스별 시퀀스 다이어그램
-[서비스별 시퀀스 다이어그램 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[서비스별 시퀀스 다이어그램 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4%EB%B3%84-%EC%8B%9C%ED%80%80%EC%8A%A4-%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8)
 ## 클래스 설계와 DB 설계
-[클래스 설계와 DB 설계 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[클래스 설계와 DB 설계 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%81%B4%EB%9E%98%EC%8A%A4-%EC%84%A4%EA%B3%84%EC%99%80-DB-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%84%A4%EA%B3%84)
 ## Features : 최종 구현 기능
-[Features : 최종 구현 기능 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[Features : 최종 구현 기능 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Features-:-%EC%B5%9C%EC%A2%85-%EA%B5%AC%ED%98%84-%EA%B8%B0%EB%8A%A5)
 ## 테스트 코드
-[테스트 코드 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[테스트 코드 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%BD%94%EB%93%9C)
 ## 트러블 슈팅 & 리팩토링
-[트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
-## 프로젝트 진행하면서 학습한 내용 ( 블로그 링크 n개 )
-[프로젝트 진행하면서 학습한 내용 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
+[트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-&-%EB%A6%AC%ED%8C%A9%ED%86%A0%EB%A7%81)
+## 프로젝트 진행하면서 학습한 내용
+[프로젝트 진행하면서 학습한 내용 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89%ED%95%98%EB%A9%B4%EC%84%9C-%ED%95%99%EC%8A%B5%ED%95%9C-%EB%82%B4%EC%9A%A9)
+### 블로그에 업로드한 학습 포스팅
+n개
++ 1
++ 2
++ 3
