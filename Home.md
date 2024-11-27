@@ -1,4 +1,4 @@
-## Project Information(간단한 소개) 
+## Project Information
 [Project Information 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Project-Information)
 ## API Docs
 [API Docs 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
