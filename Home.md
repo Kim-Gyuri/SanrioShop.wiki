@@ -1,5 +1,5 @@
-## Project Information
-[Project Information 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Project-Information)
+## Project Overview
+[Project Overview 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Project-Overview)
 ## API Docs
 [API Docs 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
 ## 기술 스택
