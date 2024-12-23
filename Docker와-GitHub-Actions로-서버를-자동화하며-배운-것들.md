@@ -1,2 +1,165 @@
 ### 기술적 도전
 Docker와 GitHub Actions를 활용해 CI/CD를 구성하였습니다. <br> 이 과정에서 서버 구성을 위해 배운 내용을 정리하겠습니다.
+# ✅ 환경설정
+다음과 같이 구성하여 운영하였습니다. <br> 
++ JAVA 21
+> Java 17을 사용하다가 IntelliJ IDEA 2024.3 버전으로 업그레이드하면서 Java 21을 사용하기로 했습니다. Java 21로 전환한 특별한 이유는 없습니다.
+
++ Gradle
++ SpringBoot 3.3.1
++ AWS
+  + EC2: Ubuntu Server t2.micro 프리티어 선택
+  + RDS: MySQL Community(엔진), db.t4g.micro(클래스)
++ Docker Hub
++ Google Cloud Platform
+  + 웹 서비스에서 회원 프로필과 상품 이미지를 등록 및 관리하고 있습니다.
+
+## ✔️ 프로젝트 yml 파일
+application.yml 파일에서 보안적으로 문제가 될 수 있는 항목은 데이터베이스 비밀번호, JWT 비밀 키, GCP 인증 파일 경로입니다. <br>
+이러한 값들은 github에 공개되지 않도록 주의해야 합니다. <br><br>
+보안에 문제되는 부분으로 DB 설정, JWT 키, GCP 인증파일을 .gitignore에 등록했습니다. <br><br>
+
+### application.yml 
+```
+# jpa
+spring:
+  profiles:
+    include: secret  # 민감정보 secret 파일
+
+  application:
+    name: demoshop
+
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+
+  # swagger
+  swagger-ui:
+    groups-order: DESC
+    tags-sorter: alpha
+    operations-sorter: method
+    disable-swagger-default-url: true
+    display-request-duration: true
+    defaultModelsExpandDepth: 2
+    defaultModelExpandDepth: 2
+
+  api-docs:
+    path: /api-docs
+
+  show-actuator: true
+  writer-with-default-pretty-printer: true
+  model-and-view-allowed: true
+  paths-to-match:
+    - /api/**
+
+# log
+logging:
+  level:
+    org.springframework.security: DEBUG
+```
+
+application.yml에 민감한 부분을 secret 파일 `application-secret.yml`으로 불러오도록 했습니다.
+
+
+# ✅ AWS - EC2, RDS
+## ✔️ EC2 인스턴스 생성
+아래 블로그를 참고하여, 1-8까지 과정을 진행하여 인스턴스를 생성하였다.
+> [블로그 - EC2 생성](https://velog.io/@jonghyun3668/SpringBoot-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-EC2-%EB%B0%B0%ED%8F%AC%ED%95%98%EA%B8%B0#1-8-%EB%B3%B4%EC%95%88-%EA%B7%B8%EB%A3%B9-%EC%84%A4%EC%A0%95%ED%95%98%EA%B8%B0)
+
++ 인스턴스: Ubuntu Server t2.micro 프리티어 선택
++ 스토리지 구성: 30 GIB (프리티어 최대 지원)
++ 탄력적 IP 설정
++ 보안그룹
++ VPC
+
+### 보안그룹
+EC2에 접속하여 서버를 띄우기 위해, 보안그룹을 설정합니다. 
+> 인바운드: 외부에서 EC2/RDS 접속할 때 방화벽 설정 <br>
+> 아웃바운드: EC2/RDS에서 외부로 접근할 때 방화벽 설정
+
++ 인바운드
+  + 사용자 지정 TCP
+    + springboot 기반 서버를 열어줄 것이기 때문에 사용자 지정 8080 포트로 설정한다.
+    + url을 누구나 접속 가능하도록 AnyWhere IPv4로 지정한다.
+  + SSH
+    + 원격 EC2 인스턴스에 접속할 때 사용되는 SSH 관련 방화벽이다.
+    + 우리집 고정 IP뿐만아니라 외부에서 접속할 수 있도록 AnyWhere Ipv4로 설정한다.
+    + ssh는 기본 포트 22번 연결이다.
+  + HTTP, HTTPS
+    + 모두 0.0.0.0으로 접속 열어둔다.
+  + MYSQL/Aurora
+    + RDS 연결을 위한 설정으로, 3306 포트로 연결된다.
+    + RDS에서 EC2 접속 허용을 위한 규칙이다.
+    + RDS 인바운드 규칙에 EC2 보안 그룹 ID를 입력한다.
+
+<br><br>
+
+## ✔️ RDS 생성
+아래 블로그를 참고하여 RDS를 생성하였고 EC2와 연결했습니다. 
+> [참고 블로그 - EC2와 RDS MySQL 연](https://velog.io/@wonizizi99/Web-AWS-EC2-RDS-MySQL%EC%97%B0%EA%B2%B0#1-aws-ec2-rds-mysql%EC%83%9D%EC%84%B1)
++ 엔진: MySQL Community 
++ 클래스: db.t4g.micro
+
+### 보안그룹 수정
+`EC2 인스턴스가 해당 RDS에 접속할 수 있도록 하고, 내 PC로도 접속할 수 있도록 해야 합니다.` <br>
+RDS 보안그룹을 다음과 같이 설정해야 합니다.
+> RDS의 보안 그룹의 인바운드 규칙에 두가지를 추가한다.
+
++ 내 IP
++ 복사한 EC2 보안그룹 id
+
+# ✅ Docker를 활용해 AWS EC2에 배포해보기
+최종 방식은 action이지만, 이 방법으로 먼저 시도했었습니다.
+
+> [참고 블로그 - Docker 활용 EC2 배포](https://velog.io/@zosungwoo/Docker-Docker%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%B4-AWS-EC2%EC%97%90-%EB%B0%B0%ED%8F%AC%ED%95%B4%EB%B3%B4%EA%B8%B0-usol0ebm)
+
+## ✔️ 도커파일 생성
+도커 파일 위치는 아래와 같이 상위 디렉터리로 파일을 생성합니다. <br>
+<img src="https://github.com/user-attachments/assets/01e2cd0e-8302-4bc9-91d0-f889e6ac805a" width="20%" /> <br>
+
+Dockerfile은 도커 이미지를 build할 때 필요한 command를 가지고 있습니다.
+```
+# JDK Image Start
+FROM openjdk:21
+
+# 인자 설정 - JAR_File
+ARG JAR_FILE=build/libs/*.jar
+
+# jar 파일 복제
+COPY ${JAR_FILE} app.jar
+
+# 실행 명령어
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+## ✔️ 인텔리 터미널 실행
+```
+docker image  #빌드
+```  
+
+
+```
+docker build --build-arg DEPENDENCY=build/dependency -t 도커허브 ID/Repository --platform linux/amd64 .
+```
+> docker build --build-arg DEPENDENCY=build/dependency -t thumper2030/sanrio_server --platform linux/amd64 .
+
+<br>
+
+```
+docker push 도커허브 ID/Repository    #docker image를 Docker Hub에 push.
+```
+
+<br>
+
+```
+dokcer login  # 로그인
+```
+> docker login 명령어를 통해 로그인을 한 뒤 다시 push하면 정상적으로 push가 되고, <br>
+> docker hub의 Repository에 새로운 TAG(latest)가 생성된 걸 확인할 수 있습니다.
