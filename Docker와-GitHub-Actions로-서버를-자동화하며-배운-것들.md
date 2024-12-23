@@ -141,21 +141,9 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 ## ✔️ 인텔리 터미널 실행
 ```
-docker image  #빌드
-```  
-
-<br>
-
+./gradlew build
 ```
-docker build --build-arg DEPENDENCY=build/dependency -t 도커허브 ID/Repository --platform linux/amd64 .
-```
-> docker build --build-arg DEPENDENCY=build/dependency -t thumper2030/sanrio_server --platform linux/amd64 .
-
-<br>
-
-```
-docker push 도커허브 ID/Repository    #docker image를 Docker Hub에 push.
-```
+> chmod +x gradlew 
 
 <br>
 
@@ -164,6 +152,27 @@ dokcer login  # 로그인
 ```
 > docker login 명령어를 통해 로그인을 한 뒤 다시 push하면 정상적으로 push가 되고, <br>
 > docker hub의 Repository에 새로운 TAG(latest)가 생성된 걸 확인할 수 있습니다.
+
+<br>
+
+<br>
+
+```
+docker build --build-arg DEPENDENCY=build/dependency -t 도커허브 ID/Repository --platform linux/amd64 .   # Docker Image 생성
+```
+> docker build --build-arg DEPENDENCY=build/dependency -t thumper2030/sanrio_server --platform linux/amd64 .
+
+<br>
+
+```
+docker image  #docker images 명령어를 통해 생성된 이미지를 확인
+```  
+
+<br>
+
+```
+docker push 도커허브 ID/Repository    #docker image를 Docker Hub에 push.
+```
 
 ## ✔️EC2 우분투에서 Docker 설정
 ### 우분투 접속
@@ -191,3 +200,88 @@ docker run -d -p 8080:8080 [dockerHub Id]/[이미지명]
 ```
 > docker run -d -p [호스트 port]:[컨테이너 port] [DockerHub ID]/[이미지명] <br>
 > ocker Image를 실행한 형태인 컨테이너로 만드는 명령어
+
+
+## ✔️ 도커를 활용한 EC2 배포 과정에서 발생한 문제점들과 해결 방법
+### 1. git bash 멈춤 현상 (EC2 접속오류)
+#### 현상
+git bash로 ssh 접속을 시도했으나 접속이 되지 않았고, aws에서 직접 인스턴스를 연결하려 했더니 해당 오류가 발생했습니다.
+```
+EC2 Instance Connect is unable to connect to your instance. Ensure your instance network settings are configured correctly for EC2 Instance Connect. ....
+```
+#### 해결 :인스턴스 사용자 데이터 편집하기
+> [참고 사이트](https://velog.io/@fo_rdang/ec2-%EB%B0%B0%ED%8F%AC-Failed-to-connect-to-your-instance#%EC%8B%9C%EB%8F%848-%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8A%A4-%EC%82%AC%EC%9A%A9%EC%9E%90-%EB%8D%B0%EC%9D%B4%ED%84%B0-%ED%8E%B8%EC%A7%91%ED%95%98%EA%B8%B0)
+
+인스턴스 사용자 데이터를 아래와 같이 저장합니다. <br>
+```
+Content-Type: multipart/mixed; boundary="//"
+MIME-Version: 1.0
+--//
+Content-Type: text/cloud-config; charset="us-ascii"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="cloud-config.txt"
+#cloud-config
+cloud_final_modules:
+- [scripts-user, always]
+--//
+Content-Type: text/x-shellscript; charset="us-ascii"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="userdata.txt"
+#!/bin/bash
+sudo ufw allow ssh
+sudo ufw allow 22
+sudo ufw allow 443
+sudo ufw allow 8080
+sudo ufw allow 80
+sudo ufw status 
+sudo ufw enable
+
+--//
+```
+
+<br><br>
+
+### 2. ec2 접속 했을 때 멈춤 현상
+#### 현상
+사용자 편집을 통해 EC2 접속에 성공했으나, <br>
+Git Bash에서 명령어를 입력하여 우분투에 접속할 때 접속이 막히거나, 이미 접속된 상태에서 명령어를 입력하면 멈추는 현상이 발생했습니다.
+
+#### 해결 :메모리 스왑
+```
+sudo fallocate -l 1G /swapfile
+```
+> 스왑 파일 생성: 1GB 크기의 스왑 파일을 생성한다.
+
+<br>
+
+```
+sudo chmod 600 /swapfile # 스왑 파일 권한 변경
+
+
+sudo mkswap /swapfile # 스왑 파일 설정:생성한 스왑 파일을 스왑 공간으로 설정한다.
+
+
+sudo swapon /swapfile # 스왑 파일 활성화
+
+free -h   # 스왑 확인
+```
+
+<br>
+
+```
+sudo nano /etc/fstab 
+
+swapfile none swap sw 0 0 # 추가입력
+```
+> 시스템 재부팅 후에도 스왑 파일이 자동으로 활성화되도록 /etc/fstab 파일에 설정을 추가해야 한다.
+
+<br>
+
+```
+Ctrl + O (문서 저장)
+Enter (저장 확인)
+Ctrl + X (에디터 종료)
+```
+> 위와 같은 명령어로 저장하고 나간다.
