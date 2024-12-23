@@ -288,34 +288,81 @@ Ctrl + X (에디터 종료)
 
 
 # ✅ GIT Actions을 이용한 CI/CD 적용
+[블로그 - Spring boot 프로젝트 Github Actions + Docker를 활용하여 EC2에 배포하기](https://hsuzzang.tistory.com/entry/CICD-Spring-boot-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-Github-Actions-Docker%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%98%EC%97%AC-EC2%EC%97%90-%EB%B0%B0%ED%8F%AC%ED%95%98%EA%B8%B0#google_vignette)를 참고하여 배포를 성공하였습니다.
+
 ## ✔️ 1. Workflows 작성
-> https://github.com/Kim-Gyuri/SanrioShop/blob/develop/.github/workflows/ActionGradle.yml
+[CI&CD 스크립트 보러가기](https://github.com/Kim-Gyuri/SanrioShop/blob/develop/.github/workflows/ActionGradle.yml)
 
 ## ✔️ 2. secrets 작성
 스크립트에서 찾는 환경변수를 설정합니다. <br>
-```
-    - name: Copy Secret
-      env:
-        OCCUPY_SECRET: ${{ secrets.OCCUPY_SECRET }}
-        OCCUPY_SECRET_DIR: src/main/resources
-        OCCUPY_SECRET_TEST_DIR: src/test/resources
-        OCCUPY_SECRET_DIR_FILE_NAME: application-secret.yml
-      run: echo $OCCUPY_SECRET | base64 --decode > $OCCUPY_SECRET_DIR/$OCCUPY_SECRET_DIR_FILE_NAME && 
-           echo $OCCUPY_SECRET | base64 --decode > $OCCUPY_SECRET_TEST_DIR/$OCCUPY_SECRET_DIR_FILE_NAME
-```
-env 키는 환경변수를 설정합니다.
-+ OCCUPY_SECRET: GitHub Secrets에 저장된 OCCUPY_SECRET 값을 가져옵니다.
-+ OCCUPY_SECRET_DIR: 메인 리소스 디렉토리 경로를 src/main/resources로 설정합니다.
-+ OCCUPY_SECRET_TEST_DIR: 테스트 리소스 디렉토리 경로를 src/test/resources로 설정합니다.
-+ OCCUPY_SECRET_DIR_FILE_NAME: 생성할 파일 이름을 application-secret.yml로 설정합니다.
-
-### secret yml에 대한 secret 설정
+### application-secret.yml에 대한 secret 설정
 $OCCUPY_SECRET 환경 변수에 담긴 Base64로 인코딩된 비밀 값을 디코딩하고, <br>
-디코딩된 내용을 src/main/resources/application-secret.yml 파일로 저장합니다. <br>
+`디코딩`된 내용을 src/main/resources/application-secret.yml 파일로 저장합니다. <br>
 동일한 비밀 값을 디코딩한 내용을 src/test/resources/application-secret.yml 파일로 저장합니다.
-
 #### 디코딩
 > [라이브러리](https://github.com/marketplace/actions/create-json)를 이용해서 해결한다.
 
-#### 참고자료
-[블로그 - secret에 json 넣고 싶을 때](https://velog.io/@godkimchichi/Github-Actions-secret%EC%97%90-json-%EB%84%A3%EA%B3%A0-%EC%8B%B6%EC%9D%84-%EB%95%8C)
+<br>
+
+### GCP 인증파일에 대한 secret 설정
+secret에 GCP_CREDENTIALS으로 json 파일을 등록한다.
+> [참고 블로그 - secret에 json 넣고 싶을 때](https://velog.io/@godkimchichi/Github-Actions-secret%EC%97%90-json-%EB%84%A3%EA%B3%A0-%EC%8B%B6%EC%9D%84-%EB%95%8C)
+
+<br>
+
+### AWS에 대한 secret 설정
+```
+secrets.EC2_HOST :EC2 인스턴스 퍼블릭 DNS
+secrets.EC2_PRIVATE_KEY :# pem 키
+```
+> `.pem 키`는 '-----BEGIN RSA PRIVATE KEY-----' 와 '-----END RSA PRIVATE KEY-----' 부분까지 포함해서 넣으면 된다.
+
+<br>
+
+### Docker에 대한 secret 설정
+```
+secrets.DOCKERHUB_TOKEN :도커 토큰
+secrets.DOCKERHUB_USERNAME :사용자 이름
+```
+
+## ✔️ 3. 스크립트 실행
+EC2 배포에 대한 스크립트를 정리해보자. <br>
+```
+    # EC2 배포
+    - name: Docker image pull & Deploy to EC2
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.EC2_HOST }} # EC2 인스턴스 퍼블릭 DNS
+        username: ubuntu
+        key: ${{ secrets.EC2_PRIVATE_KEY }} # pem 키
+        # 도커 작업
+        script: |
+            sudo docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password "${{ secrets.DOCKERHUB_TOKEN }}"
+            sudo docker pull ${{ secrets.DOCKERHUB_USERNAME }}/sanrio_server:latest
+            sudo docker stop $(sudo docker ps -q) || true
+            sudo docker rm $(sudo docker ps -a -q) || true
+            sudo docker run -d --log-driver=syslog --name sanrio_server -p 8080:8080 ${{ secrets.DOCKERHUB_USERNAME }}/sanrio_server:latest
+            sudo docker image prune -a -f
+```
+
+#### `uses:` <br>
+appleboy/ssh-action은 SSH를 통해 원격 서버(여기서는 EC2 인스턴스)에 명령을 실행할 수 있는 GitHub Actions 플러그인이다.
+
+#### docker 로그인 : <br>
+> GitHub Secrets에서 제공된 사용자 이름(DOCKERHUB_USERNAME)과 토큰(DOCKERHUB_TOKEN)을 사용합니다.
+
+#### docker 이미지 가져오기 : <br>
+> Docker Hub에서 sanrio_server의 최신(latest) 이미지를 가져옵니다
+
+#### 실행 중인 Docker 컨테이너 중지 및 삭제 : <br>
+> 현재 실행 중인 모든 컨테이너를 중지(stop)하고, 삭제(rm)한다. <br>
+|| true는 컨테이너가 없더라도 에러를 무시하도록 설정. <br>
+
+#### 새로운 컨테이너 실행 : <br>
+> Docker 컨테이너를 `백그라운드(-d)`에서 실행한다. <br>
+컨테이너 이름은 sanrio_server로 지정했다. <br>
+호스트의 8080 포트를 컨테이너의 8080 포트와 연결(-p 8080:8080). <br>
+로그 드라이버를 syslog로 설정하여 시스템 로그에 기록. <br>
+
+#### 사용하지 않는 Docker 이미지 정리 : <br>
+> docker image prune -a -f
