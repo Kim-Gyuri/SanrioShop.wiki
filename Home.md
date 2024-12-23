@@ -20,6 +20,7 @@
 [트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-&-%EB%A6%AC%ED%8C%A9%ED%86%A0%EB%A7%81)
 ## 프로젝트 진행하면서 학습한 내용
 [프로젝트 진행하면서 학습한 내용 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89%ED%95%98%EB%A9%B4%EC%84%9C-%ED%95%99%EC%8A%B5%ED%95%9C-%EB%82%B4%EC%9A%A9)
+[Docker와 GitHub Actions로 서버를 자동화하며 배운 것들 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Docker%EC%99%80-GitHub-Actions%EB%A1%9C-%EC%84%9C%EB%B2%84%EB%A5%BC-%EC%9E%90%EB%8F%99%ED%99%94%ED%95%98%EB%A9%B0-%EB%B0%B0%EC%9A%B4-%EA%B2%83%EB%93%A4)
 ### 블로그에 업로드한 학습 포스팅
 + [검색 쿼리 리팩토링](https://thumper.tistory.com/73)
 + [거래요청에 대한 동시성 테스트](https://thumper.tistory.com/72)
