@@ -288,3 +288,34 @@ Ctrl + X (에디터 종료)
 
 
 # ✅ GIT Actions을 이용한 CI/CD 적용
+## ✔️ 1. Workflows 작성
+> https://github.com/Kim-Gyuri/SanrioShop/blob/develop/.github/workflows/ActionGradle.yml
+
+## ✔️ 2. secrets 작성
+스크립트에서 찾는 환경변수를 설정합니다. <br>
+```
+    - name: Copy Secret
+      env:
+        OCCUPY_SECRET: ${{ secrets.OCCUPY_SECRET }}
+        OCCUPY_SECRET_DIR: src/main/resources
+        OCCUPY_SECRET_TEST_DIR: src/test/resources
+        OCCUPY_SECRET_DIR_FILE_NAME: application-secret.yml
+      run: echo $OCCUPY_SECRET | base64 --decode > $OCCUPY_SECRET_DIR/$OCCUPY_SECRET_DIR_FILE_NAME && 
+           echo $OCCUPY_SECRET | base64 --decode > $OCCUPY_SECRET_TEST_DIR/$OCCUPY_SECRET_DIR_FILE_NAME
+```
+env 키는 환경변수를 설정합니다.
++ OCCUPY_SECRET: GitHub Secrets에 저장된 OCCUPY_SECRET 값을 가져옵니다.
++ OCCUPY_SECRET_DIR: 메인 리소스 디렉토리 경로를 src/main/resources로 설정합니다.
++ OCCUPY_SECRET_TEST_DIR: 테스트 리소스 디렉토리 경로를 src/test/resources로 설정합니다.
++ OCCUPY_SECRET_DIR_FILE_NAME: 생성할 파일 이름을 application-secret.yml로 설정합니다.
+
+### secret yml에 대한 secret 설정
+$OCCUPY_SECRET 환경 변수에 담긴 Base64로 인코딩된 비밀 값을 디코딩하고, <br>
+디코딩된 내용을 src/main/resources/application-secret.yml 파일로 저장합니다. <br>
+동일한 비밀 값을 디코딩한 내용을 src/test/resources/application-secret.yml 파일로 저장합니다.
+
+#### 디코딩
+> [라이브러리](https://github.com/marketplace/actions/create-json)를 이용해서 해결한다.
+
+#### 참고자료
+[블로그 - secret에 json 넣고 싶을 때](https://velog.io/@godkimchichi/Github-Actions-secret%EC%97%90-json-%EB%84%A3%EA%B3%A0-%EC%8B%B6%EC%9D%84-%EB%95%8C)
