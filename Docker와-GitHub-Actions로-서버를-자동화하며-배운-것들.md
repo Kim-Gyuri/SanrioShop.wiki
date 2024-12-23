@@ -144,6 +144,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 docker image  #빌드
 ```  
 
+<br>
 
 ```
 docker build --build-arg DEPENDENCY=build/dependency -t 도커허브 ID/Repository --platform linux/amd64 .
@@ -163,3 +164,30 @@ dokcer login  # 로그인
 ```
 > docker login 명령어를 통해 로그인을 한 뒤 다시 push하면 정상적으로 push가 되고, <br>
 > docker hub의 Repository에 새로운 TAG(latest)가 생성된 걸 확인할 수 있습니다.
+
+## ✔️EC2 우분투에서 Docker 설정
+### 우분투 접속
+우분투에 접속합니다. <br>
+```
+ssh -i {키페어 이름}.pem ec2-user@{퍼블릭 IPv4 DNS}"
+```
+```
+#이렇게 로그인 위한 명령어를 파일을 불러와서 실행한다.
+vim /C/deploy/live_server_ssh.sh
+```
+
+### 도커 설치
+> [참고자료](https://www.youtube.com/@code1218)
+
+<br>
+
+### Docker를 활용해 AWS EC2에 배포
+```
+docker pull [dockerHub Id]/[이미지명]   # Docker Image 다운로드
+```
+
+```
+docker run -d -p 8080:8080 [dockerHub Id]/[이미지명]
+```
+> docker run -d -p [호스트 port]:[컨테이너 port] [DockerHub ID]/[이미지명] <br>
+> ocker Image를 실행한 형태인 컨테이너로 만드는 명령어
