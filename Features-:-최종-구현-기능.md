@@ -74,7 +74,8 @@ Access 토큰은 10분, Refresh 토큰은 24시간으로 설정했다. <br>
 ---
 ## 🔑 주요 서비스 처리 과정
 + ### 1. 상품 검색
-![서비스 흐름1 drawio (1)](https://github.com/user-attachments/assets/e436971b-8103-46b9-8738-f43b19fc4f46)
+
+![hjkl;ljhvjk](https://github.com/user-attachments/assets/e844afd6-892e-4a40-8216-e2a5343dc995)
 
 1. 회원가입/로그인
 2. 검색
