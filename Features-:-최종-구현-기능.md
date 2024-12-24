@@ -74,11 +74,11 @@ Access 토큰은 10분, Refresh 토큰은 24시간으로 설정했다. <br>
 ---
 ## 🔑 주요 서비스 처리 과정
 + ### 1. 상품 검색
+![1번 회로 drawio](https://github.com/user-attachments/assets/5cfca6ab-3fc3-46af-b793-c5fc33d2c0d0)
 
-![hjkl;ljhvjk](https://github.com/user-attachments/assets/e844afd6-892e-4a40-8216-e2a5343dc995)
+![테마검색 drawio](https://github.com/user-attachments/assets/3a166c25-12e3-40ea-a801-e29b84c0e3b9)
 
-1. 회원가입/로그인
-2. 검색
+
 + 가입된 회원만 상품을 검색할 수 있다.
 + 구매하고 싶은 상품을 산리오 캐릭터별, 상품명, 해시태그, 테마 등 검색조건으로 찾는다.
 ---
