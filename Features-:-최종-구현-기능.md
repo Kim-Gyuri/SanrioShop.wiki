@@ -94,9 +94,28 @@ Access 토큰은 10분, Refresh 토큰은 24시간으로 설정했다. <br>
 + 찜 등록했던 상품을 조회할 수 있다.
 ---
 + ### 3. 판매 과정
-1. 회원가입/로그인
-2. 판매할 상품 등록
-3. 주문관리
+#### ✔️ 상품 등록
+![상품 등록](https://github.com/user-attachments/assets/542c5364-93dc-4a2a-92fd-c112dd576f7e)
+
+<br><br>
+
+#### ✔️ 판매관리
+등록한 상품에 대해 수정/삭제를 할 수 있으며, 주문정보를 확인할 수 있다. <br>
+![판매자 페이지](https://github.com/user-attachments/assets/642f086f-7b98-4354-aeb1-b5a55e04c068)
+
+<br><br>
+
+#### ✔️ 주문 알림 메시지
+알림벨 아이콘 메뉴버튼을 누르면 확인할 수 있다. <br>
+![ak drawio](https://github.com/user-attachments/assets/339d04df-5133-4fef-9043-dd6cbb1ac7cb)
+
+<br><br>
+
+#### ✔️ 주문 상세조회
+"주문요청 보러가기" 버튼을 누르면 확인할 수 있다. <br>
+![ak drawio (1)](https://github.com/user-attachments/assets/7af925ff-54a9-4747-a15e-861fcf99584d)
+
+<br><br>
 
 + 가입된 회원만 상품을 판매할 수 있다.
 + 판매하고 싶은 상품을 등록한다.
@@ -105,12 +124,22 @@ Access 토큰은 10분, Refresh 토큰은 24시간으로 설정했다. <br>
 
 ---
 + ### 4. 구매 과정
-1. 회원가입/로그인
-2. 상품 검색
-3. 상품 조회
-4. 구매
-5. 주문 리스트 조회
+#### ✔️ 구매요청
+'장바구니' 버튼을 클릭하면, 구매요청을 보낼 수 있다. <br>
+![구매 시선 drawio](https://github.com/user-attachments/assets/f193d450-dc61-49c6-a6eb-f671a0aa85a4)
 
-+ 회원가입과 로그인을 진행한다.
+<br><br>
+
+#### ✔️ 구매완료 알림 메시지
+알림벨 아이콘 메뉴버튼을 누르면 확인할 수 있다. <br>
+![구매종소리 drawio](https://github.com/user-attachments/assets/a5295475-4ad5-4c35-b6c0-2f1036d922db)
+
+<br><br>
+
+#### ✔️ 구매 조회
+카트 아이콘 메뉴를 클릭하면, 구매요청을 보낸 상품을 조회할 수 있다. <br>
+![주문 메시지 drawio](https://github.com/user-attachments/assets/b83f1f98-b2c7-4ac7-bc7f-b1a00105c61c)
+
++ 가입된 회원만 상품을 구매할 수 있다.
 + 구매를 원하는 상품을 검색한다.
 + 주문 리스트에서 주문을 확인한다.
