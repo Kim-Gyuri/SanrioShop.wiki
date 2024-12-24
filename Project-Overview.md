@@ -15,12 +15,17 @@
 또한, `스크랩(찜목록)` 기능의 위치를 신중히 고민하여, 주요 메뉴와 함께 메뉴바에 배치했다.  <br>
 직관적이고 간결한 UI를 구현함으로써 사용자가 서비스를 더 편리하고 효율적으로 이용할 수 있도록 설계하는 데 초점을 맞췄다.
 
+<br><br>
 
+### ✔️ 메뉴 튤바
+![ak drawio (2)](https://github.com/user-attachments/assets/2c89755c-f31b-4f1d-9246-e8bfe7bce22f)
+
+<br><br><br><br><br><br><br><br><br>
 
 ### ✔️ 태그 검색
 <img src="https://github.com/user-attachments/assets/09a08c79-1738-4787-b272-6312394aebf5" width="70%" />
 
- <br><br> <br><br>
+ <br><br> <br><br><br><br><br><br><br>
 
 ### ✔️ 테마검색
 <img src="https://github.com/user-attachments/assets/1080d5aa-691a-4b81-bc7e-a62501f3045e" width="70%" />
