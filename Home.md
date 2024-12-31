@@ -1,6 +1,6 @@
 ## Project Overview
 + [프로젝트 목적 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EB%AA%A9%EC%A0%81)
-+ [레퍼런스 분석]()
++ [레퍼런스앱 분석노트 바로가기]()
 
 ## API Docs
 [API Docs 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/API-Docs)
