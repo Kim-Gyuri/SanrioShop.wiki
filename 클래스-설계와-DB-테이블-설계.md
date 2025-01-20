@@ -32,9 +32,9 @@ users는 user_base 테이블의 user_id와 연결했고, 회원 프로필 정보
 회원은 원하는 상품(item)을 찜 상품(wish_item)으로 등록하여 찜 가방(wish_list)에 추가할 수 있다. <br>
 wish_item은 2개의 외래 키(FK)를 가지고 있다. item과 wish_list 테이블의 기본 키를 참조한다. <br> 
 ### wish_list, wish_item
-여러 개의 wish_item을 wish_list에 담을 수 있으므로 wish_item은 wish_list와 `N:1` 관계다.
+여러 개의 wish_item을 wish_list에 담을 수 있으므로 wish_item은 wish_list와 `N:1` 양방향 관계다.
 ### wish_item, item
-특정 item이 여러 회원의 wish_item이 될 수 있으므로 wish_item과 item은 `N:1' 관계다.
+특정 item이 여러 회원의 wish_item이 될 수 있으므로 wish_item과 item은 `N:1` 단방향 관계다.
 
 ## ✅ item
 item은 판매 중인 상품정보를 저장하는 테이블이다. <br>
@@ -49,19 +49,21 @@ item은 판매 중인 상품정보를 저장하는 테이블이다. <br>
 
 ### users, item
 uploader_id는 user_base와 연결되어 item을 등록한 회원을 찾는 용도다. <br>
-회원은 여러 개의 상품을 등록할 수 있으므로 users와 item은 1:N 관계다. <br>
-item에는 uploader_id라는 FK가 있다, 어떤 회원이 등록한 item인지 확인할 수 있다.
+회원은 여러 개의 상품을 등록할 수 있으므로 users와 item은 N:1 관계다. <br>
+> 각각의 상품이 어떤 회원의 판매상품인지 확인하기 위해 다대일 양방향 관계로 설정했다.
 
 ### item, item_img
-상품에 대한 여러 개의 이미지를 업로드할 수 있으므로 item, item_img는 1:N 관계다. <br>
+상품에 대한 여러 개의 이미지를 업로드할 수 있으므로, 상품과 상품 이미지는 다대일 관계다. <br>
 item_img에는 item_id라는 FK가 있다, 각 이미지가 어떤 상품에 속하는지를 나타낸다. <br>
 item_img의 isMainImg 정보를 통해 대표 이미지를 구분했다.
+> 각각의 이미지가 어떤 상품에 속하는지 확인하기 위해 다대일 양방향관계로 설정했다.
 
 ## ✅ item, recommended_tag, userDefined_tag
-상품에 여러 태그를 붙일 수 있으므로 상품과 각가의 태그는 1:N 관계다. <br>
+하나의 상품에 여러 개의 태그를 붙일 수 있으므로, 상품과 태그는 다대일 관계다.
 + recommended_tag는 회원에게 추천된 상품 태그 테이블이다. <br>
 + userDefined_tag는 회원이 직접 입력한 상품 태그 테이블이다. 
 + 태그의 tagFrequency 정보는 이후 인기 태그 검색어 조회를 하기 위해서 추가했었다.
+> 각각의 태그가 어떤 상품에 속하는지 확인하기 위해 다대일 양방향 관계로 설정했다. 
 
 ## ✅ sale_item
 sale_item은 실제 거래 과정 중인 상품에 대한 정보를 가진 테이블이다. <br>
