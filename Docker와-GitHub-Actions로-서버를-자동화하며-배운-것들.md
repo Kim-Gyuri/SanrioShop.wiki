@@ -315,7 +315,7 @@ $OCCUPY_SECRET 환경 변수에 담긴 Base64로 인코딩된 비밀 값을 디�
 `디코딩`된 내용을 src/main/resources/application-secret.yml 파일로 저장합니다. <br>
 동일한 비밀 값을 디코딩한 내용을 src/test/resources/application-secret.yml 파일로 저장합니다.
 #### 디코딩
-> [라이브러리](https://github.com/marketplace/actions/create-json)를 이용해서 해결한다.
+> [Github Secrets에 secret파일 등록](https://mumomu.tistory.com/132) 블로그를 참고했다. secret 파일을 인코딩하여 secret에 등록하면 된다.
 
 <br>
 
