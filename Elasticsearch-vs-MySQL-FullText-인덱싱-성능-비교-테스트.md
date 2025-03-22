@@ -207,3 +207,110 @@ public class ParkService {
         return parkRepository.searchByFullText(keyword);
     }
 ```
+
+<br><br>
+
+## 3. 성능 테스트
+
+### 테스트 데이터 넣기
+공공 API의 예시코드를 참고하여 작성하였고, xml에서 java로 변환하여 MySQL, Elasticsearch에 저장했다. <br>
+```java
+    @Test
+    void save_openAPI() throws JAXBException, IOException {
+
+        // open api data(전주 공원) save
+        String serviceKey = "KsEvdobJWI2yWs8eSRPiuwSb765kegi26hizXP55qSWmASdZPCjMk4WOCRmdlQr5fhdbiUE6JRcsyukPdv1aKA%3D%3D";
+        StringBuilder urlBuilder = new StringBuilder("http://openapi.jeonju.go.kr/rest/park/getParkList");
+        urlBuilder.append("?" + URLEncoder.encode("serviceKey", "UTF-8") + "=" + serviceKey);
+        urlBuilder.append("&startPage=").append(0);  // startPage 값 추가
+        urlBuilder.append("&pageSize=").append(300); // pageSize 값 추가
+
+        URL url = new URL(urlBuilder.toString());
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("Content-type", "application/xml");
+
+        log.info("Response code = {}", conn.getResponseCode());
+
+        BufferedReader rd;
+        if (conn.getResponseCode() >= 200 && conn.getResponseCode() <= 300) {
+            rd = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        } else {
+            rd = new BufferedReader(new InputStreamReader(conn.getErrorStream()));
+        }
+
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = rd.readLine()) != null) {
+            sb.append(line);
+        }
+        rd.close();
+        conn.disconnect();
+
+        //log.info("API Response: {}", sb.toString());
+
+        // XML을 Java 객체로 변환
+        JAXBContext jaxbContext = JAXBContext.newInstance(ParkApiResponse.class);
+        Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+        ParkApiResponse response = (ParkApiResponse) unmarshaller.unmarshal(new StringReader(sb.toString()));
+
+        // response -> entity, index
+        response.getBody().getData().getParks().forEach(dto -> {
+            Park parkEntity = parkRepository.save(new Park(dto.getDataTitle(), dto.getParkGubun(), dto.getParkLoadAddr(), dto.getParkOrgnm())); // 엔티티
+            ParkSearch parkSearch = parkSearchRepository.save(parkEntity.toSearch()); // 인덱스
+        });
+
+        log.info("entity size={}", parkRepository.count());
+        log.info("elasticsearch index = {}", parkSearchRepository.count());
+    }
+```
+
+
+위의 데이터 count가 249개라서 아래와 같이 데이터를 추가로 넣어서 총 200만 데이터를 저장했다. <br>
+```java
+    @Test
+    void save_bigdata()  {
+
+        Park dto = new Park("푸른대공원", "구분", "조회 타겟", "전북특별자치도 전주시 덕진구청");
+
+        String characters = "팔공팔공";
+        Random random = new Random();
+        List<Park> entityList = new ArrayList<>();
+        List<ParkSearch> indexList = new ArrayList<>();
+        for (int i = 0; i < 900_000; i++) { // 90만 개 생성
+
+            String modifiedAddr = characters + " " + (random.nextInt(99999) + 1); // 주소 변형
+
+            Park parkEntity = new Park(dto.getDataTitle(), dto.getParkGubun(), modifiedAddr, dto.getParkOrgnm());
+
+            entityList.add(parkEntity);
+            indexList.add(parkEntity.toSearch());
+        }
+
+        parkRepository.saveAll(entityList);
+
+        parkService.bulk_insert(indexList);
+    }
+```
+
+ <br> <br>
+
+### keyword(팔복동), count(249)일 때
+![fx](https://github.com/user-attachments/assets/273acad1-0bd8-487d-a760-b548e15cd6bf)
+
+![es 1](https://github.com/user-attachments/assets/f267730a-8e37-4b1c-bec2-21ed9dcec067)
+
+
+ <br> <br>
+
+### keyword(완산구 중화산동2가), count(200만)일 때
+![ft_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/932328e3-8506-4450-b5bf-1facd7aca41e)
+
+![es_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/013a4afa-b0c4-4b6a-a444-d2e103ff7116)
+
+ <br> <br>
+
+### keyword(ABCDEFGHIJKLMNOPQRS), count(200만)일 때
+![어ft_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/8b25c0c0-f653-4d04-a7e5-7cf3d62b3f0a)
+
+![es_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/f5e8e784-fb40-4e8c-af72-47b04149fe4f)
