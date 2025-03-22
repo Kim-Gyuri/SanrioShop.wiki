@@ -375,10 +375,78 @@ Elasticsearch에서 동의어 사전을 사용했을 때, "초코"와 "초콜릿
 | 운영 | 쉬움 | 클러스터 운영 필요 |
 
 데이터 200만 기준으로 했을 때, MySQL과 Elasticsearch 검색속도는 비슷했다. <br>
-Elasticsearch 경우 동의어 지원이 되어 검색결과 정확도면에서는 높았다. <br>
-테스트 과정에서 MySQL Full-Text와 다르게 Elasticsearch 경우 클러스터 shard 부분에서 에러(all shards faild, ElasticsearchException)가 발생했었다.
-운영부분에서는 MySQL이 쉬운 것 같다.
+Elasticsearch 경우 동의어 지원이 되어 검색결과 정확도면에서는 높았다. <br><br>
 
-![shard 이슈](https://github.com/user-attachments/assets/19f825a1-c7f0-4458-bb92-6359bee3d3c8)
+### 클러스터 운영 shard 이슈
+![shard 이슈](https://github.com/user-attachments/assets/19f825a1-c7f0-4458-bb92-6359bee3d3c8) <br>
+테스트 과정에서 MySQL Full-Text와 달리, Elasticsearch에서는 클러스터 샤드 관련 오류(‘all shards failed’, ElasticsearchException)가 발생했었다. <br>
+```
+$ curl -X GET "localhost:9200/_cat/shards?v"
+index         shard prirep state        docs  store dataset ip         node
+carindex      0     p      STARTED         0   249b    249b 172.18.0.2 d3223d762660
+carindex      0     r      UNASSIGNED
+seminar_index 0     p      STARTED         0   249b    249b 172.18.0.2 d3223d762660
+seminar_index 0     r      UNASSIGNED
+park_search   0     p      STARTED    299693 10.3mb  10.3mb 172.18.0.2 d3223d762660
+park_search   0     r      UNASSIGNED
+park_search   1     p      STARTED    300801 10.3mb  10.3mb 172.18.0.2 d3223d762660
+park_search   1     r      UNASSIGNED
+park_search   2     p      STARTED    299755 10.2mb  10.2mb 172.18.0.2 d3223d762660
+park_search   2     r      UNASSIGNED 
+```
+chatGPT로 해당 shards 상태를 질문했을 때, "현재 발생하는 오류는 Elasticsearch 인덱스의 replicas (r shards)이 할당되지 않았기 때문인 것 같다"라는 답변을 얻었다. <br> 위의 테스트 결과 예외 로그처럼, replica shards이 할당되지 않으면 search_phase_exception 오류가 발생할 수 있는 것 같다.  <br><br>
 
+우선 Elasticsearch에서 replica를 다음과 같이 지정했다. <br>
+```
+curl -X PUT "localhost:9200/carindex/_settings" -H 'Content-Type: application/json' -d '{
+  "index": {
+    "number_of_replicas": 0
+  }
+}'
+
+curl -X PUT "localhost:9200/seminar_index/_settings" -H 'Content-Type: application/json' -d '{
+  "index": {
+    "number_of_replicas": 0
+  }
+}'
+
+curl -X PUT "localhost:9200/park_search/_settings" -H 'Content-Type: application/json' -d '{
+  "index": {
+    "number_of_replicas": 0
+  }
+}'
+
+```
+
+이제 클러스터 상태가 이제 green으로 표시되므로 replica shards이 성공적으로 할당되고 클러스터가 정상 상태로 돌아왔다. <br>
+```
+$ curl -X GET "localhost:9200/_cluster/health?pretty"
+{
+  "cluster_name" : "docker-cluster",
+  "status" : "green",
+  "timed_out" : false,
+  "number_of_nodes" : 1,
+  "number_of_data_nodes" : 1,
+  "active_primary_shards" : 5,
+  "active_shards" : 5,
+  "relocating_shards" : 0,
+  "initializing_shards" : 0,
+  "unassigned_shards" : 0,
+  "unassigned_primary_shards" : 0,
+  "delayed_unassigned_shards" : 0,
+  "number_of_pending_tasks" : 0,
+  "number_of_in_flight_fetch" : 0,
+  "task_max_waiting_in_queue_millis" : 0,
+  "active_shards_percent_as_number" : 100.0
+}
+```
+운영부분에서는 MySQL이 쉬운 것 같다. <br><br>
+
+
+## 결론
+현재 상황을 고려했을 때는 MySQL FullText 방식을 유지하는게 좋을 것 같다. <br>
+상품 페이징 조회 시, 상품에 연관 테이블이 많기 때문에 JOIN을 통해 한 번의 쿼리로 여러 테이블을 함께 조회하는 방식이 유리하다. <br>
+반면, Elasticsearch는 페이징 과정에서 데이터를 다시 정렬하거나 검색 결과를 필터링할 때 복잡한 처리가 필요하다. <br><br>
+
+하지만 Elasticsearch는 형태소 분석, 동의어 지원 등 검색 기능에서 더 유리한 점이 있을 수 있기 때문에, 향후 대규모 데이터 처리나 복잡한 검색 기능이 필요해질 경우 Elasticsearch를 다시 고려하면 좋을 것 같다. 좀 더 자료를 찾아보고 성능 테스트하면 좋을 것 같다. 
 
