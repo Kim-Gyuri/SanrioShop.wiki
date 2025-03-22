@@ -172,6 +172,23 @@ docker restart elasticsearch-elasticsearch-1
 
 <br><br>
 
+### 1-5. 동의어 사전
+초코에 대한 동의어를 다음과 같이 설정했다. <br>
+![image](https://github.com/user-attachments/assets/f0bac387-0324-447d-b8bb-876cf18390ce) <br>
+![동의어파일 복사](https://github.com/user-attachments/assets/e9341b97-2557-4eb7-af4c-02522fdf9dcb) <br>
+
+resources에 txt파일을 생성했고 컨테이너에 복사해 넣었다.
+```
+mkdir -p /usr/share/elasticsearch/config
+
+
+docker cp "C:\Users\thumper\Downloads\elasticsearch\elasticsearch\src\main\resources\elasticsearch\mappings\address.txt" elasticsearch-elasticsearch-1:/usr/share/elasticsearch/config/address.txt
+
+docker restart elasticsearch-elasticsearch-1
+```
+
+
+
 ## 2. ElasticsearchRepository
 Criteria를 사용하여 조회 쿼리를 작성했으며, matches()를 통해 부분 일치(Full-Text) 검색을 구현했다. <br>
 ```java
@@ -296,21 +313,72 @@ public class ParkService {
  <br> <br>
 
 ### keyword(팔복동), count(249)일 때
-![fx](https://github.com/user-attachments/assets/273acad1-0bd8-487d-a760-b548e15cd6bf)
-
-![es 1](https://github.com/user-attachments/assets/f267730a-8e37-4b1c-bec2-21ed9dcec067)
+MySQL, Elasticsearch 방식에서 결과적으로 정확도는 동일했고, MySQL이 평균적으로 300ms 더 빨랐다. <br>
+![fx](https://github.com/user-attachments/assets/273acad1-0bd8-487d-a760-b548e15cd6bf) <br>
+![es 1](https://github.com/user-attachments/assets/f267730a-8e37-4b1c-bec2-21ed9dcec067) <br>
 
 
  <br> <br>
 
 ### keyword(완산구 중화산동2가), count(200만)일 때
-![ft_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/932328e3-8506-4450-b5bf-1facd7aca41e)
-
-![es_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/013a4afa-b0c4-4b6a-a444-d2e103ff7116)
+MySQL, Elasticsearch 방식에서 결과적으로 정확도, 검색속도는 비슷했다. <br>
+![ft_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/932328e3-8506-4450-b5bf-1facd7aca41e) <br>
+![es_검색어_ 완산구 중화산동2가 ](https://github.com/user-attachments/assets/013a4afa-b0c4-4b6a-a444-d2e103ff7116) <br>
 
  <br> <br>
 
 ### keyword(ABCDEFGHIJKLMNOPQRS), count(200만)일 때
-![어ft_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/8b25c0c0-f653-4d04-a7e5-7cf3d62b3f0a)
+MySQL, Elasticsearch 방식에서 결과적으로 정확도, 검색속도는 비슷했다. <br>
+![어ft_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/8b25c0c0-f653-4d04-a7e5-7cf3d62b3f0a) <br>
+![es_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/f5e8e784-fb40-4e8c-af72-47b04149fe4f) <br>
 
-![es_검색_ABCDEFGHIJKLMNOPQRS](https://github.com/user-attachments/assets/f5e8e784-fb40-4e8c-af72-47b04149fe4f)
+ <br> <br>
+
+### keyword(초코), count(200만)일 때
+Elasticsearch에서 동의어 사전을 사용했을 때, "초코"와 "초콜릿"을 같은 의미로 처리해 검색 결과를 포함되어 조회되었다. <br>
+```java
+    @Test
+    void same_word() {
+       
+        Park parkA = parkRepository.save(new Park("나는 제목", "나는 분류", "초코", "위치"));
+        Park parkB = parkRepository.save(new Park("나는 제목", "나는 분류", "바닐라", "위치"));
+        Park parkC = parkRepository.save(new Park("나는 제목", "나는 분류", "초콜릿", "위치"));
+
+        parkSearchRepository.save(parkA.toSearch());
+        parkSearchRepository.save(parkB.toSearch());
+        parkSearchRepository.save(parkC.toSearch());     
+
+        List<ParkSearch> indexList = parkService.find_with_elastic("초코");
+        List<Park> entityList = parkService.find_with_ft("초코");
+
+        for (Park park : entityList) {
+            log.info("mysql full text 검색 -> {}", park.getParkLoadAddr());
+        }
+
+        for (ParkSearch park : indexList) {
+            log.info("elasticsearch 검색 -> {}", park.getParkLoadAddr());
+        }
+
+
+    }
+```
+
+![image](https://github.com/user-attachments/assets/ecf1eafb-fd66-468e-bfd3-8990aeaee2b9) <br><br>
+
+
+# FullText와 Elasticsearch 비교
+
+|비교 항목 | MySQL FULL-TEXT | Elasticsearch|
+|---|---|---|
+| 검색 속도 | 빠름 (200만 건 기준) | MySQL과 비슷함 (200만 건 기준) |
+| 검색 정확도 | 텍스트 검색에서는 빠르고 효율적 | 형태소 분석 + 동의어 지원 |
+| 운영 | 쉬움 | 클러스터 운영 필요 |
+
+데이터 200만 기준으로 했을 때, MySQL과 Elasticsearch 검색속도는 비슷했다. <br>
+Elasticsearch 경우 동의어 지원이 되어 검색결과 정확도면에서는 높았다. <br>
+테스트 과정에서 MySQL Full-Text와 다르게 Elasticsearch 경우 클러스터 shard 부분에서 에러(all shards faild, ElasticsearchException)가 발생했었다.
+운영부분에서는 MySQL이 쉬운 것 같다.
+
+![shard 이슈](https://github.com/user-attachments/assets/19f825a1-c7f0-4458-bb92-6359bee3d3c8)
+
+
