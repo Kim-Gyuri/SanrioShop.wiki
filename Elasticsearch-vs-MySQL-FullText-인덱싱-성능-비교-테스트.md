@@ -11,5 +11,199 @@ FullText 방식은 '과일', '마켓', '스티커' 단어가 각각 포함된 �
 Elasticsearch와 MySQL FullText의 검색 속도, 정확성, 확장성 등을 중점적으로 테스트하여, 프로젝트에 적합한 검색 기능 구현 방식이 무엇인지 정리해보자.
 
 # Elasticsearch
-테스트 데이터로 공공 API를 활용했다. <br>
+테스트 데이터로 공공 API [전북특별자치도 전주시_공원 정보](https://www.data.go.kr/data/3036602/openapi.do)를 활용했다. <br>
 Docker Compose를 사용하여 Elasticsearch를 다루었는데, 해당 인덱스 생성부터 Unit 테스트 코드까지 정리해보자. <br>
+
+## 공공 API
+공원 정보로 parkGubun(공원분류), parkLoadAddr(주소), parkOrgnm(기관명), String dataTitle(공원이름)을 뽑아서 사용했다. <br><br>
+![공공 API POST](https://github.com/user-attachments/assets/f3b41445-b0e6-4731-9f61-5c640e3a8a41)
+<img src="https://github.com/user-attachments/assets/f712df9f-185b-4def-91e6-5bdcebb1bd51" width="130"> <br><br>
+
+
+## 1. Park의 Index를 생성한다.
+### 1-1. ParkSearch.class
+공원 정보로 parkGubun(공원분류), parkLoadAddr(주소), parkOrgnm(기관명), String dataTitle(공원이름) 필드를 갖도록 작성했다. <br>
+es-park-settings.json 파일에 Elasticsearch 인덱스의 설정 정보를 작성하고, es-park-mapping.json 파일에 Elasticsearch 인덱스의 필드 매핑 정보를 지정했다. <br>
+```java
+package study.elasticsearch.model;
+
+
+import org.springframework.data.annotation.Id;
+import lombok.*;
+import org.springframework.data.elasticsearch.annotations.*;
+@Document(indexName = "park_search")
+@Setting(settingPath = "elasticsearch/mappings/es-park-settings.json")
+@Mapping(mappingPath = "elasticsearch/mappings/es-park-mapping.json")
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+public class ParkSearch {
+
+    @Id
+    private String id;
+    @Field(name = "park_gubun", type = FieldType.Text)
+    private String parkGubun;
+
+    @Field(name ="park_load_arr", type = FieldType.Text)
+    private String parkLoadAddr;
+
+    @Field(name = "park_orgnm", type = FieldType.Text)
+    private String parkOrgnm;
+
+    @Field(name = "data_title", type = FieldType.Text)
+    private String dataTitle;
+
+    @Builder
+    public ParkSearch(String parkGubun, String parkLoadAddr, String parkOrgnm, String dataTitle) {
+        this.parkGubun = parkGubun;
+        this.parkLoadAddr = parkLoadAddr;
+        this.parkOrgnm = parkOrgnm;
+        this.dataTitle = dataTitle;
+    }
+}
+```
+
+<br><br>
+
+### 1-2. es-park-settings.json
+parkLoadAddr로 검색할 수 있도록 구현하기 위해 해당 필드에 설정을 추가했다.
+또한, 한국어 키워드 분석을 테스트하기 위해 Nori 플러그인을 적용하고, 동의어 사전으로 address.txt를 설정했습니다
+> english_stop_filter, korea_stop_filter 불용어 처리를 넣기는 했지만, 이 부분은 다음에 활용해보려고 한다.
+```json
+{
+  "number_of_shards" : 3,
+  "number_of_replicas" : 0,
+
+  "analysis": {
+    "analyzer": {
+      "park_load_arr_analyzer": {
+        "type": "custom",
+        "char_filter": ["html_strip"],
+        "tokenizer": "nori_discard",
+        "filter": ["lowercase", "english_stop_filter", "korea_stop_filter", "address_filter", "nori_pos_filter" ]
+      }
+    },
+
+    "tokenizer": {
+      "nori_discard": {
+        "type": "nori_tokenizer",
+        "decompound_mode": "discard"
+      }
+    },
+
+    "filter": {
+      "address_filter" : {
+        "type": "synonym",
+        "synonyms_path": "address.txt"
+      },
+      "nori_pos_filter" : {
+        "type" : "nori_part_of_speech"
+      },
+      "english_stop_filter": {
+        "type": "stop",
+        "stopwords": ["a", "an", "the", "is", "at", "on", "in", "of", "and", "or"]
+      },
+      "korea_stop_filter": {
+        "type": "stop",
+        "stopwords": ["은", "는", "이", "가", "을", "를", "에", "와", "과", "나", "너", "그", "저"]
+      }
+    }
+  }
+}
+```
+
+### 1-3. es-park-mapping.json
+아래의 설정은 Index 생성 시 "mappings"에 들어가는 부분이다. <br> 
+```json
+{
+  "properties": {
+    "park_gubun": {
+      "type": "text"
+    },
+    "park_load_arr": {
+      "type": "text",
+      "analyzer": "park_load_arr_analyzer"
+    },
+    "park_orgnm": {
+      "type": "text"
+    },
+    "data_title": {
+      "type": "text"
+    }
+  }
+}
+```
+
+<br><br>
+
+### 1-4. 도커 컴포즈를 사용하여 엘라스틱 사용
+### Docker 파일
+Elasticsearch를 실행하기 위한 Docker 파일을 추가한다. <br>
+![image](https://github.com/user-attachments/assets/fa482178-bf82-4275-931d-fd47fe4ccde3) <br><br>
+
+### 명령어 실행
+![docker 파일실행 및 plugin 설치](https://github.com/user-attachments/assets/5dd04715-c167-40b9-aab2-6639eb54f721) <br>
+![docker restart](https://github.com/user-attachments/assets/85e80a7b-7caf-474b-bd65-aa6c4f5836e8) <br>
+![애플리케이션 실행시켜 인덱스 생성](https://github.com/user-attachments/assets/9d5939ea-f01d-48ae-b0e7-b2a8cac98412) <br><br>
+
+```
+# Docker로 Elasticsearch를 실행
+docker-compose down -v --rmi all
+docker-compose up -d 
+
+# plugin nori 설치
+docker exec -it elasticsearch-elasticsearch-1 bash
+bin/elasticsearch-plugin install analysis-nori
+bin/elasticsearch-plugin list
+exit
+
+# restart
+docker restart elasticsearch-elasticsearch-1
+
+# 실행해서 인덱스 생성
+./gradlew bootRun
+```
+
+<br>
+
+인덱스가 생성됨을 아래와 같이 확인할 수 있다.<br>
+![인덱스 매핑 확인](https://github.com/user-attachments/assets/58688be1-3350-4452-8ccf-021f3fc627c6)
+
+<br><br>
+
+## 2. ElasticsearchRepository
+Criteria를 사용하여 조회 쿼리를 작성했으며, matches()를 통해 부분 일치(Full-Text) 검색을 구현했다. <br>
+```java
+    @Override
+    public List<ParkSearch> searchByAddress(String keyword) {
+        // Criteria 쿼리 작성
+        Criteria criteria = new Criteria("parkLoadAddr").matches(keyword);
+        CriteriaQuery query = new CriteriaQuery(criteria);
+
+        // Elasticsearch 검색 실행
+        SearchHits<ParkSearch> searchHits = elasticsearchOperations.search(query, ParkSearch.class);
+
+        // 검색 결과 변환 후 반환
+        return searchHits.stream()
+                .map(hit -> hit.getContent())
+                .collect(Collectors.toList());
+    }
+
+```
+
+
+```java
+@Service
+@RequiredArgsConstructor
+public class ParkService {
+
+    private final ParkSearchRepository parkSearchRepository;
+    private final ParkRepository parkRepository;
+
+    ...
+
+    public List<Park> find_with_ft(String keyword) {
+        return parkRepository.searchByFullText(keyword);
+    }
+```
