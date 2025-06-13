@@ -22,7 +22,9 @@
 ## 테스트 코드
 [테스트 코드 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%BD%94%EB%93%9C)
 ## 트러블 슈팅 & 리팩토링
-[트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-&-%EB%A6%AC%ED%8C%A9%ED%86%A0%EB%A7%81)
++ [트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-&-%EB%A6%AC%ED%8C%A9%ED%86%A0%EB%A7%81)
++ [페이징 성능 개선 - 인덱스를 활용한 쿼리 튜닝과 No OFFSET 방식으로 구조를 개선](https://github.com/Kim-Gyuri/SanrioShop/wiki/%EC%9D%B8%EB%8D%B1%EC%8A%A4%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-%EC%BF%BC%EB%A6%AC-%ED%8A%9C%EB%8B%9D%EA%B3%BC-No-OFFSET-%EB%B0%A9%EC%8B%9D%EC%9C%BC%EB%A1%9C-%EA%B5%AC%EC%A1%B0%EB%A5%BC-%EA%B0%9C%EC%84%A0)
+
 ## 프로젝트 진행하면서 학습한 내용
 [프로젝트 진행하면서 학습한 내용 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89%ED%95%98%EB%A9%B4%EC%84%9C-%ED%95%99%EC%8A%B5%ED%95%9C-%EB%82%B4%EC%9A%A9)
 <br>
