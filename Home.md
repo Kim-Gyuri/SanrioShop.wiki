@@ -20,7 +20,10 @@
 ## Features : 최종 구현 기능
 [Features : 최종 구현 기능 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/Features-:-%EC%B5%9C%EC%A2%85-%EA%B5%AC%ED%98%84-%EA%B8%B0%EB%8A%A5)
 ## 테스트 코드
-[테스트 코드 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%BD%94%EB%93%9C)
++ [테스트 코드 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%BD%94%EB%93%9C)
++ [동시성 테스트, Apache JMeter를 이용한 부하 테스트](https://thumper.tistory.com/88)](https://github.com/Kim-Gyuri/SanrioShop/wiki/%EB%8F%99%EC%8B%9C%EC%84%B1-%ED%85%8C%EC%8A%A4%ED%8A%B8,-Apache-JMeter%EB%A5%BC-%EC%9D%B4%EC%9A%A9%ED%95%9C-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8)
+
+
 ## 트러블 슈팅 & 리팩토링
 + [트러블 슈팅 & 리팩토링 바로가기](https://github.com/Kim-Gyuri/SanrioShop/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-&-%EB%A6%AC%ED%8C%A9%ED%86%A0%EB%A7%81)
 
