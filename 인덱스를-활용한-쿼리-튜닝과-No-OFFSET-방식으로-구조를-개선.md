@@ -59,8 +59,11 @@ main_category와 sub_category에 대한 복합 인덱스를 추가했다. <br>
 
 
 ## 생성된 인덱스
-![image](https://github.com/user-attachments/assets/cf75a196-c469-47b1-b395-c635c66cba2a)<br>
-![image](https://github.com/user-attachments/assets/a1558155-c8ec-4ed9-a331-b6fdda79d758) <br>
+### 1. item
+![image](https://github.com/user-attachments/assets/cf75a196-c469-47b1-b395-c635c66cba2a)<br> <br><br>
+### 2.  user_defined_tag 
+![image](https://github.com/user-attachments/assets/a1558155-c8ec-4ed9-a331-b6fdda79d758) <br> <br><br>
+### 3. recommended_tag
 ![image](https://github.com/user-attachments/assets/ea0fc49e-0341-4009-8553-a65c93048ad1)<br>
 
 # No OFFSET 방식 사용하기
@@ -385,3 +388,9 @@ LIMIT
 
 
 ## Apache JMeter로 성능 테스트하기
+
+
+
+
+
+
