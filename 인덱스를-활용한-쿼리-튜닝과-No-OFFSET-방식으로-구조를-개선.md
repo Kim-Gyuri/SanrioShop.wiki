@@ -387,8 +387,6 @@ LIMIT
 ![union all postman 결과](https://github.com/user-attachments/assets/9ca8b159-83ef-4c51-9d0e-afb065bfa881)
 
 
-## Apache JMeter로 성능 테스트하기
-
 
 
 
